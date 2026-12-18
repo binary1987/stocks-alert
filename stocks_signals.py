@@ -361,6 +361,7 @@ def fetch_all(symbols, interval, outputsize, call_counter, total_calls):
 def main():
     state = load_state()
     sent = set(state.get("sent", []))
+    symbols_ok = 0
 
     chunks = chunk_list(SYMBOLS, MAX_SYMBOLS_PER_CALL)
     total_calls = len(chunks) * 2  # una vez para diario, otra para semanal
@@ -379,6 +380,7 @@ def main():
             if not daily_closes and not weekly_closes:
                 print(f"{symbol}: sin datos disponibles")
                 continue
+            symbols_ok += 1
 
             rsi_daily = compute_rsi(daily_closes) if daily_closes else None
             rsi_weekly = compute_rsi(weekly_closes) if weekly_closes else None
@@ -463,6 +465,11 @@ def main():
     finally:
         state["sent"] = sorted(sent)
         save_state(state)
+
+    # Un simbolo suelto sin datos solo se avisa en el log; si no llega NINGUNO
+    # (Twelve Data caido, creditos agotados, clave mala) el job acaba en rojo.
+    if symbols_ok == 0:
+        raise RuntimeError("No se pudo obtener ningún símbolo de Twelve Data")
 
 
 if __name__ == "__main__":

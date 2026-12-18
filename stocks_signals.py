@@ -440,7 +440,9 @@ def main():
                     state["div_state"][div_daily_key] = div_daily_price
                 else:
                     print(f"{symbol}: divergencia {div_daily} diaria, mismo extremo ya avisado")
-            elif div_daily_key in state["div_state"]:
+            elif daily_closes and div_daily_key in state["div_state"]:
+                # Solo se limpia si HAY datos diarios: si Twelve Data fallo, no
+                # hay divergencia que evaluar y borrarla repetiria el aviso.
                 del state["div_state"][div_daily_key]
 
             div_weekly_key = f"{symbol}:div_weekly"
@@ -454,7 +456,8 @@ def main():
                     state["div_state"][div_weekly_key] = div_weekly_price
                 else:
                     print(f"{symbol}: divergencia {div_weekly} semanal, mismo extremo ya avisado")
-            elif div_weekly_key in state["div_state"]:
+            elif weekly_closes and div_weekly_key in state["div_state"]:
+                # Igual que arriba: sin datos semanales no se toca el estado.
                 del state["div_state"][div_weekly_key]
 
     finally:
